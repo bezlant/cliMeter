@@ -107,7 +107,7 @@ jobs:
 
             url "https://github.com/bezlant/cliMeter/releases/download/v#{version}/Climeter.zip"
             name "cliMeter"
-            desc "Menu bar app for tracking Claude Code and Codex usage"
+            desc "Menu bar app for tracking Claude Code, Codex, and Gemini usage"
             homepage "https://github.com/bezlant/cliMeter"
 
             depends_on macos: :sonoma
