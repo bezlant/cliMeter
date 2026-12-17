@@ -14,9 +14,9 @@ final class CodexUsageMapperTests: XCTestCase {
 
         let usage = try CodexUsageMapper.map(response)
 
-        XCTAssertEqual(usage.fiveHour.utilization, 25)
+        XCTAssertEqual(usage.fiveHour?.utilization, 25)
         XCTAssertEqual(usage.sevenDay.utilization, 40)
-        XCTAssertEqual(usage.fiveHour.resetsAt, Date(timeIntervalSince1970: 1_777_100_000))
+        XCTAssertEqual(usage.fiveHour?.resetsAt, Date(timeIntervalSince1970: 1_777_100_000))
         XCTAssertEqual(usage.sevenDay.resetsAt, Date(timeIntervalSince1970: 1_777_600_000))
     }
 
@@ -32,7 +32,7 @@ final class CodexUsageMapperTests: XCTestCase {
 
         let usage = try CodexUsageMapper.map(response)
 
-        XCTAssertEqual(usage.fiveHour.utilization, 15)
+        XCTAssertEqual(usage.fiveHour?.utilization, 15)
         XCTAssertEqual(usage.sevenDay.utilization, 70)
     }
 
@@ -48,8 +48,25 @@ final class CodexUsageMapperTests: XCTestCase {
 
         let usage = try CodexUsageMapper.map(response)
 
-        XCTAssertEqual(usage.fiveHour.utilization, 0)
+        XCTAssertEqual(usage.fiveHour?.utilization, 0)
         XCTAssertEqual(usage.sevenDay.utilization, 100)
+    }
+
+    func test_weeklyOnlyPlanHasNoSessionWindow() throws {
+        // Shape returned for a prolite plan: one 7-day primary window, no secondary.
+        let response = CodexUsageResponse(
+            planType: "prolite",
+            rateLimit: CodexRateLimitDetails(
+                primaryWindow: CodexWindowSnapshot(usedPercent: 95, resetAt: 1_797_903_499, limitWindowSeconds: 604_800),
+                secondaryWindow: nil
+            ),
+            credits: nil
+        )
+
+        let usage = try CodexUsageMapper.map(response)
+
+        XCTAssertNil(usage.fiveHour)
+        XCTAssertEqual(usage.sevenDay.utilization, 95)
     }
 
     func test_missingWindowsThrowsNoUsage() {

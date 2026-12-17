@@ -24,7 +24,7 @@ struct ClimeterApp: App {
         } label: {
             Group {
                 if let usageData = profileManager.cliActiveUsageData {
-                    let utilization = usageData.fiveHour.utilization
+                    let utilization = usageData.menuBarWindow(at: menuBarTime).utilization
                     let isPeak = profileManager.peakHoursEnabled && PeakHoursService.isPeakNow()
                     let activeProfile = profileManager.cliActiveProfile
                     let activeProfileID = activeProfile?.id

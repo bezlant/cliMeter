@@ -32,7 +32,7 @@ final class ClaudeStatusLineUsageStoreTests: XCTestCase {
 
         store.refresh()
 
-        XCTAssertEqual(store.usageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(store.usageData?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(store.usageData?.sevenDay.utilization, 41.2)
         XCTAssertEqual(store.lastSuccessAt, Date(timeIntervalSince1970: 1_785_290_000))
         XCTAssertNil(store.errorMessage)
@@ -47,7 +47,7 @@ final class ClaudeStatusLineUsageStoreTests: XCTestCase {
 
         store.refresh()
 
-        XCTAssertEqual(store.usageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(store.usageData?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(store.errorMessage, "Climeter usage exporter needs an update.")
     }
 
@@ -61,7 +61,7 @@ final class ClaudeStatusLineUsageStoreTests: XCTestCase {
         try Data(sevenDayOnlyFixture.utf8).write(to: file, options: .atomic)
         store.refresh()
 
-        XCTAssertEqual(store.usageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(store.usageData?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(store.usageData?.sevenDay.utilization, 41.2)
     }
 
@@ -105,7 +105,7 @@ final class ClaudeStatusLineUsageStoreTests: XCTestCase {
 
         store.refresh()
 
-        XCTAssertEqual(store.usageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(store.usageData?.fiveHour?.utilization, 23.5)
         XCTAssertNil(store.errorMessage)
     }
 }

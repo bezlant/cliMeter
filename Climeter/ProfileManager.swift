@@ -42,6 +42,9 @@ class ProfileManager: ObservableObject {
     @Published var codexUsageData: UsageData?
     @Published var codexErrorMessage: String?
     @Published var codexLastSuccessAt: Date?
+    @Published var geminiUsageData: UsageData?
+    @Published var geminiErrorMessage: String?
+    @Published var geminiLastSuccessAt: Date?
     private var isInitializingClaudeSettings = true
     private static let readOnlyCredentialFileBackupDoneKey = "readOnlyMigrationDone"
     private static let readOnlyProfileMigrationDoneKey = "readOnlyProfileMigrationDone"
@@ -92,6 +95,19 @@ class ProfileManager: ObservableObject {
             }
         }
     }
+    @Published var geminiEnabled: Bool = true {
+        didSet {
+            ProfileStore.saveGeminiEnabled(geminiEnabled, defaults: defaults)
+            if geminiEnabled {
+                geminiCoordinator.startPolling()
+            } else {
+                geminiCoordinator.stopPolling()
+                geminiUsageData = nil
+                geminiErrorMessage = nil
+                geminiLastSuccessAt = nil
+            }
+        }
+    }
     @Published var peakHoursEnabled: Bool = true {
         didSet {
             ProfileStore.savePeakHoursEnabled(peakHoursEnabled, defaults: defaults)
@@ -115,6 +131,8 @@ class ProfileManager: ObservableObject {
     private var statusLineCancellables: [AnyCancellable] = []
     private let codexCoordinator = CodexUsageRefreshCoordinator()
     private var codexCancellables: [AnyCancellable] = []
+    private let geminiCoordinator = GeminiUsageRefreshCoordinator()
+    private var geminiCancellables: [AnyCancellable] = []
     private var cachedCredentials: [UUID: Credential] = [:]
     private var lastAutoSwitchDate: Date?
     private let dependencies: ProfileManagerDependencies
@@ -168,6 +186,7 @@ class ProfileManager: ObservableObject {
         autoSwitchEnabled = ProfileStore.loadAutoSwitchEnabled(defaults: defaults)
         autoSwitchThreshold = ProfileStore.loadAutoSwitchThreshold(defaults: defaults)
         codexEnabled = ProfileStore.loadCodexEnabled(defaults: defaults)
+        geminiEnabled = ProfileStore.loadGeminiEnabled(defaults: defaults)
         claudeEnabled = ProfileStore.loadClaudeEnabled(defaults: defaults)
         isInitializingClaudeSettings = false
         refreshAuthenticatedIDs()
@@ -178,6 +197,10 @@ class ProfileManager: ObservableObject {
         setupCodexCoordinator()
         if codexEnabled {
             codexCoordinator.startPolling()
+        }
+        setupGeminiCoordinator()
+        if geminiEnabled {
+            geminiCoordinator.startPolling()
         }
         setupPowerMonitor()
     }
@@ -719,6 +742,7 @@ class ProfileManager: ObservableObject {
                 coordinator.stopPolling()
             }
             self.codexCoordinator.stopPolling()
+            self.geminiCoordinator.stopPolling()
         }
 
         powerMonitor.onWake = { [weak self] in
@@ -771,6 +795,9 @@ class ProfileManager: ObservableObject {
         if codexEnabled {
             codexCoordinator.startPolling()
         }
+        if geminiEnabled {
+            geminiCoordinator.startPolling()
+        }
     }
 
     // MARK: - Usage Coordinators
@@ -793,6 +820,20 @@ class ProfileManager: ObservableObject {
             codexCoordinator.$lastSuccessAt
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] date in self?.codexLastSuccessAt = date }
+        ]
+    }
+
+    private func setupGeminiCoordinator() {
+        geminiCancellables = [
+            geminiCoordinator.$usageData
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] data in self?.geminiUsageData = data },
+            geminiCoordinator.$errorMessage
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] message in self?.geminiErrorMessage = message },
+            geminiCoordinator.$lastSuccessAt
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] date in self?.geminiLastSuccessAt = date }
         ]
     }
 
@@ -899,7 +940,8 @@ class ProfileManager: ObservableObject {
               autoSwitchEnabled,
               let activeID = cliActiveProfileID,
               let activeData = allUsageData[activeID],
-              activeData.fiveHour.utilization >= autoSwitchThreshold else { return }
+              let activeSession = activeData.fiveHour?.utilization,
+              activeSession >= autoSwitchThreshold else { return }
 
         // Cooldown: don't flip-flop more than once per 60s
         if let last = lastAutoSwitchDate, Date().timeIntervalSince(last) < 60 { return }
@@ -909,11 +951,11 @@ class ProfileManager: ObservableObject {
             profile.id != activeID
                 && profile.credentialSource == .selfOwned
                 && authenticatedProfileIDs.contains(profile.id)
-                && (allUsageData[profile.id]?.fiveHour.utilization ?? 100) < autoSwitchThreshold
+                && (allUsageData[profile.id]?.fiveHour?.utilization ?? 100) < autoSwitchThreshold
         }
 
         guard let target = candidate else { return }
-        Log.profiles.info("autoSwitch: \(activeID) at \(activeData.fiveHour.utilization)% -> switching to \(target.id)")
+        Log.profiles.info("autoSwitch: \(activeID) at \(activeSession)% -> switching to \(target.id)")
         lastAutoSwitchDate = Date()
         activateForCLI(profileID: target.id)
     }
@@ -933,6 +975,9 @@ class ProfileManager: ObservableObject {
         }
         if codexEnabled {
             codexCoordinator.refresh()
+        }
+        if geminiEnabled {
+            geminiCoordinator.refresh()
         }
     }
 
@@ -1020,5 +1065,6 @@ class ProfileManager: ObservableObject {
         statusLineStore?.stopPolling()
         coordinators.values.forEach { $0.stopPolling() }
         codexCoordinator.stopPolling()
+        geminiCoordinator.stopPolling()
     }
 }

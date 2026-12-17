@@ -156,7 +156,7 @@ class UsageRefreshCoordinator: ObservableObject {
             do {
                 let fetchedData = try await self.usageFetcher(credential)
                 guard !Task.isCancelled else { return }
-                Log.coordinator.info("[\(self.profileID)] usage fetch OK — 5h: \(fetchedData.fiveHour.utilization)%")
+                Log.coordinator.info("[\(self.profileID)] usage fetch OK — 5h: \(fetchedData.fiveHour.map { "\($0.utilization)%" } ?? "none")")
                 self.usageData = fetchedData
                 self.errorMessage = nil
                 self.lastSuccessAt = Date()
@@ -177,7 +177,7 @@ class UsageRefreshCoordinator: ObservableObject {
                     guard !Task.isCancelled else { return }
                     let fetchedData = try await self.usageFetcher(credential)
                     guard !Task.isCancelled else { return }
-                    Log.coordinator.info("[\(self.profileID)] retry after 401 succeeded — 5h: \(fetchedData.fiveHour.utilization)%")
+                    Log.coordinator.info("[\(self.profileID)] retry after 401 succeeded — 5h: \(fetchedData.fiveHour.map { "\($0.utilization)%" } ?? "none")")
                     self.usageData = fetchedData
                     self.errorMessage = nil
                     self.lastSuccessAt = Date()
@@ -307,11 +307,12 @@ class UsageRefreshCoordinator: ObservableObject {
 
     private func checkAutoStart(credential: Credential, usage: UsageData) {
         guard onAutoStart != nil,
-              usage.fiveHour.utilization == 0 else {
+              let session = usage.fiveHour,
+              session.utilization == 0 else {
             lastAutoStartResetTime = nil
             return
         }
-        guard let resetTime = usage.fiveHour.resetsAt else { return }
+        guard let resetTime = session.resetsAt else { return }
         guard lastAutoStartResetTime != resetTime else { return }
         lastAutoStartResetTime = resetTime
         onAutoStart?(credential)

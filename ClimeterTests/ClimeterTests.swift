@@ -398,3 +398,26 @@ final class ClimeterTests: XCTestCase {
         )
     }
 }
+
+final class UsageWindowExpiryTests: XCTestCase {
+    func test_menuBarFallsBackToWeekWhenSessionMissingOrExpired() {
+        let now = Date(timeIntervalSince1970: 1_797_476_000)
+        let week = UsageWindow(utilization: 45, resetsAt: now.addingTimeInterval(3600))
+        let expiredSession = UsageWindow(utilization: 0, resetsAt: now.addingTimeInterval(-60))
+        let activeSession = UsageWindow(utilization: 12, resetsAt: now.addingTimeInterval(60))
+
+        XCTAssertEqual(UsageData(fiveHour: nil, sevenDay: week).menuBarWindow(at: now).utilization, 45)
+        XCTAssertEqual(UsageData(fiveHour: expiredSession, sevenDay: week).menuBarWindow(at: now).utilization, 45)
+        XCTAssertEqual(UsageData(fiveHour: activeSession, sevenDay: week).menuBarWindow(at: now).utilization, 12)
+    }
+
+    func test_expiredWindowReadsAsEmptyUntilProviderReportsNewOne() {
+        let now = Date(timeIntervalSince1970: 1_797_476_000)
+        let expired = UsageWindow(utilization: 80, resetsAt: now.addingTimeInterval(-60))
+        let active = UsageWindow(utilization: 80, resetsAt: now.addingTimeInterval(60))
+
+        XCTAssertEqual(expired.current(at: now).utilization, 0)
+        XCTAssertNil(expired.current(at: now).resetsAt)
+        XCTAssertEqual(active.current(at: now).utilization, 80)
+    }
+}

@@ -79,6 +79,24 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Gemini") {
+                Toggle("Show Gemini usage", isOn: $profileManager.geminiEnabled)
+
+                if let error = profileManager.geminiErrorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else if profileManager.geminiUsageData != nil {
+                    Text("Connected")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("Reads `agy usage` from the Antigravity CLI. Run `agy login` if usage does not appear.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+
             Section("Peak Hours") {
                 Toggle("Show peak hours indicator", isOn: $profileManager.peakHoursEnabled)
 

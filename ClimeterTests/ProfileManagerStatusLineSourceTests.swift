@@ -64,7 +64,7 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
         let profileID = try XCTUnwrap(manager.cliActiveProfileID)
         XCTAssertEqual(ProfileStore.loadCLIActiveProfileID(defaults: defaults), profileID)
         XCTAssertTrue(manager.authenticatedProfileIDs.contains(profileID))
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(manager.cliActiveUsageData?.sevenDay.utilization, 41.2)
         XCTAssertNil(manager.allErrors[profileID] ?? nil)
         XCTAssertEqual(
@@ -87,7 +87,7 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 
         XCTAssertEqual(manager.cliActiveProfileID, selected.id)
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 23.5)
         XCTAssertTrue(manager.authenticatedProfileIDs.contains(selected.id))
     }
 
@@ -170,18 +170,18 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
         let manager = ProfileManager(dependencies: dependencies(), defaults: defaults)
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         let profileID = try XCTUnwrap(manager.cliActiveProfileID)
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 23.5)
 
         manager.claudeEnabled = false
         try writeUsage(fiveHour: 77, sevenDay: 88)
         manager.refresh()
         RunLoop.main.run(until: Date().addingTimeInterval(1.2))
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 23.5)
         XCTAssertFalse(manager.authenticatedProfileIDs.contains(profileID))
 
         manager.claudeEnabled = true
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 77)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 77)
         XCTAssertEqual(manager.cliActiveUsageData?.sevenDay.utilization, 88)
     }
 
@@ -202,7 +202,7 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
 
         XCTAssertGreaterThan(calls.total, 0)
         XCTAssertGreaterThan(calls.cliReads, 0)
-        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.cliActiveUsageData?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(ProfileStore.loadClaudeUsageSource(defaults: defaults), .keychainManual)
     }
 
@@ -261,20 +261,20 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
         let manager = ProfileManager(dependencies: dependencies(), defaults: defaults)
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 
-        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(manager.allStale[first.id], true)
 
         try writeUsage(fiveHour: 77, sevenDay: 88)
         manager.activateForCLI(profileID: second.id)
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 
-        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour.utilization, 23.5)
+        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour?.utilization, 23.5)
         XCTAssertEqual(
             manager.allLastSuccess[first.id],
             Date(timeIntervalSince1970: 1_785_290_000)
         )
         XCTAssertEqual(manager.allStale[first.id], true)
-        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour.utilization, 77)
+        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour?.utilization, 77)
         XCTAssertEqual(manager.allUsageData[second.id]?.sevenDay.utilization, 88)
         XCTAssertEqual(manager.cliActiveProfileID, second.id)
         XCTAssertFalse(manager.authenticatedProfileIDs.contains(first.id))
@@ -282,16 +282,16 @@ final class ProfileManagerStatusLineSourceTests: XCTestCase {
 
         manager.claudeUsageSource = .keychainManual
 
-        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour.utilization, 23.5)
-        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour.utilization, 77)
+        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour?.utilization, 23.5)
+        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour?.utilization, 77)
         XCTAssertFalse(manager.authenticatedProfileIDs.contains(first.id))
         XCTAssertFalse(manager.authenticatedProfileIDs.contains(second.id))
 
         manager.claudeUsageSource = .statusLineFile
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 
-        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour.utilization, 23.5)
-        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour.utilization, 77)
+        XCTAssertEqual(manager.allUsageData[first.id]?.fiveHour?.utilization, 23.5)
+        XCTAssertEqual(manager.allUsageData[second.id]?.fiveHour?.utilization, 77)
         XCTAssertFalse(manager.authenticatedProfileIDs.contains(first.id))
         XCTAssertTrue(manager.authenticatedProfileIDs.contains(second.id))
 

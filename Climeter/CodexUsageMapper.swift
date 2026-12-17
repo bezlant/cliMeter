@@ -15,15 +15,16 @@ enum CodexUsageMapper {
             throw CodexUsageMapperError.missingWindows
         }
 
-        let session = window(near: 18_000, in: windows) ?? rateLimit.primaryWindow
-        let weekly = window(near: 604_800, in: windows) ?? rateLimit.secondaryWindow
-
-        guard let session, let weekly else {
+        // Some plans (e.g. prolite) report only a weekly window; it must not
+        // also be shown as the session.
+        let session = window(near: 18_000, in: windows)
+        guard let weekly = window(near: 604_800, in: windows)
+            ?? windows.first(where: { $0 != session }) else {
             throw CodexUsageMapperError.missingWindows
         }
 
         return UsageData(
-            fiveHour: usageWindow(from: session),
+            fiveHour: session.map(usageWindow(from:)),
             sevenDay: usageWindow(from: weekly)
         )
     }

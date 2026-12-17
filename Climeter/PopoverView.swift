@@ -18,12 +18,22 @@ struct PopoverView: View {
             || profileManager.codexErrorMessage != nil
     }
 
+    private var shouldShowGemini: Bool {
+        profileManager.geminiEnabled
+            || profileManager.geminiUsageData != nil
+            || profileManager.geminiErrorMessage != nil
+    }
+
+    private var shouldShowOtherProviders: Bool {
+        shouldShowCodex || shouldShowGemini
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // Content
-            if (!shouldShowClaude || profileManager.authenticatedProfiles.isEmpty) && !shouldShowCodex {
+            if (!shouldShowClaude || profileManager.authenticatedProfiles.isEmpty) && !shouldShowOtherProviders {
                 VStack(spacing: 8) {
-                    if !shouldShowClaude && !shouldShowCodex {
+                    if !shouldShowClaude && !shouldShowOtherProviders {
                         Image(systemName: "eye.slash")
                             .font(.system(size: 28))
                             .foregroundColor(.secondary.opacity(0.5))
@@ -110,6 +120,28 @@ struct PopoverView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
                         }
+
+                        if shouldShowGemini {
+                            ProviderUsageCard(
+                                title: "Gemini",
+                                badgeText: "Google",
+                                usageData: profileManager.geminiUsageData,
+                                errorMessage: profileManager.geminiErrorMessage,
+                                lastSuccessAt: profileManager.geminiLastSuccessAt,
+                                currentTime: currentTime
+                            )
+                            .padding(10)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.4))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(Color.secondary.opacity(0.15), lineWidth: 0.5)
+                            )
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                        }
                     }
                     .padding(.top, 2)
                 }
@@ -155,7 +187,7 @@ struct PopoverView: View {
 
                 Spacer()
 
-                if (shouldShowClaude && profileManager.hasAnyAuthenticated) || shouldShowCodex {
+                if (shouldShowClaude && profileManager.hasAnyAuthenticated) || shouldShowOtherProviders {
                     HeaderButton(icon: "arrow.clockwise", help: "Refresh") {
                         profileManager.refresh()
                     }
@@ -365,11 +397,13 @@ struct ProfileCard: View {
         switch row {
         case .usage:
             if let usageData {
-                UsageRow(
-                    label: "Session",
-                    window: usageData.fiveHour,
-                    currentTime: currentTime
-                )
+                if let fiveHour = usageData.fiveHour {
+                    UsageRow(
+                        label: "Session",
+                        window: fiveHour,
+                        currentTime: currentTime
+                    )
+                }
                 UsageRow(
                     label: "Week",
                     window: usageData.sevenDay,
@@ -473,7 +507,9 @@ struct ProviderUsageCard: View {
             }
 
             if let usageData {
-                UsageRow(label: "Session", window: usageData.fiveHour, currentTime: currentTime)
+                if let fiveHour = usageData.fiveHour {
+                    UsageRow(label: "Session", window: fiveHour, currentTime: currentTime)
+                }
                 UsageRow(label: "Week", window: usageData.sevenDay, currentTime: currentTime)
             } else if let errorMessage {
                 HStack(spacing: 6) {
@@ -618,7 +654,8 @@ struct UsageRow: View {
     let window: UsageWindow
     let currentTime: Date
 
-    private var utilization: Double { window.utilization }
+    private var current: UsageWindow { window.current(at: currentTime) }
+    private var utilization: Double { current.utilization }
 
     private var statusColor: Color {
         if utilization >= 80 { return .red }
@@ -633,9 +670,8 @@ struct UsageRow: View {
     }
 
     private var countdown: String {
-        guard let resetsAt = window.resetsAt else { return "—" }
+        guard let resetsAt = current.resetsAt else { return "—" }
         let interval = resetsAt.timeIntervalSince(currentTime)
-        guard interval > 0 else { return "Resetting..." }
 
         let hours = Int(interval) / 3600
         let minutes = (Int(interval) % 3600) / 60

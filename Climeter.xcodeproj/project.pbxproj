@@ -29,6 +29,9 @@
 		1A200003000000000000003 /* CodexCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A200004000000000000004 /* CodexCredentialStore.swift */; };
 		1A200005000000000000005 /* CodexAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A200006000000000000006 /* CodexAPIService.swift */; };
 		1A200007000000000000007 /* CodexUsageMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A200008000000000000008 /* CodexUsageMapper.swift */; };
+		1A900001000000000000001 /* GeminiUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A900002000000000000002 /* GeminiUsageService.swift */; };
+		1A900003000000000000003 /* GeminiUsageRefreshCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A900004000000000000004 /* GeminiUsageRefreshCoordinator.swift */; };
+		1A900005000000000000005 /* GeminiUsageServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A900006000000000000006 /* GeminiUsageServiceTests.swift */; };
 		1A200009000000000000009 /* CodexUsageRefreshCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A200010000000000000010 /* CodexUsageRefreshCoordinator.swift */; };
 		1A400001000000000000001 /* PeakHoursService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A400002000000000000002 /* PeakHoursService.swift */; };
 		1A300001000000000000001 /* FileCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A300002000000000000002 /* FileCredentialStore.swift */; };
@@ -87,6 +90,9 @@
 		1A200004000000000000004 /* CodexCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexCredentialStore.swift; sourceTree = "<group>"; };
 		1A200006000000000000006 /* CodexAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAPIService.swift; sourceTree = "<group>"; };
 		1A200008000000000000008 /* CodexUsageMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexUsageMapper.swift; sourceTree = "<group>"; };
+		1A900002000000000000002 /* GeminiUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiUsageService.swift; sourceTree = "<group>"; };
+		1A900004000000000000004 /* GeminiUsageRefreshCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiUsageRefreshCoordinator.swift; sourceTree = "<group>"; };
+		1A900006000000000000006 /* GeminiUsageServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiUsageServiceTests.swift; sourceTree = "<group>"; };
 		1A200010000000000000010 /* CodexUsageRefreshCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexUsageRefreshCoordinator.swift; sourceTree = "<group>"; };
 		1A400002000000000000002 /* PeakHoursService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeakHoursService.swift; sourceTree = "<group>"; };
 		1A300002000000000000002 /* FileCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCredentialStore.swift; sourceTree = "<group>"; };
@@ -158,6 +164,8 @@
 				1A200006000000000000006 /* CodexAPIService.swift */,
 				1A200008000000000000008 /* CodexUsageMapper.swift */,
 				1A200010000000000000010 /* CodexUsageRefreshCoordinator.swift */,
+				1A900002000000000000002 /* GeminiUsageService.swift */,
+				1A900004000000000000004 /* GeminiUsageRefreshCoordinator.swift */,
 				1A000020000000000000020 /* Profile.swift */,
 				1A000022000000000000022 /* ProfileStore.swift */,
 				1A000026000000000000026 /* ProfileManager.swift */,
@@ -191,6 +199,7 @@
 				1A100010000000000000010 /* CodexUsageMapperTests.swift */,
 				1A100012000000000000012 /* CodexAPIServiceTests.swift */,
 				1A100014000000000000014 /* CodexUsageRefreshCoordinatorTests.swift */,
+				1A900006000000000000006 /* GeminiUsageServiceTests.swift */,
 				1A300004000000000000004 /* FileCredentialStoreTests.swift */,
 				1A300006000000000000006 /* ClaudeCodeSyncServiceTests.swift */,
 				1A300010000000000000010 /* ProfileManagerMigrationTests.swift */,
@@ -318,6 +327,8 @@
 				1A200005000000000000005 /* CodexAPIService.swift in Sources */,
 				1A200007000000000000007 /* CodexUsageMapper.swift in Sources */,
 				1A200009000000000000009 /* CodexUsageRefreshCoordinator.swift in Sources */,
+				1A900001000000000000001 /* GeminiUsageService.swift in Sources */,
+				1A900003000000000000003 /* GeminiUsageRefreshCoordinator.swift in Sources */,
 				1A400001000000000000001 /* PeakHoursService.swift in Sources */,
 				1A300001000000000000001 /* FileCredentialStore.swift in Sources */,
 				1A600003000000000000003 /* CLICredentialPolicy.swift in Sources */,
@@ -335,6 +346,7 @@
 				1A10000F00000000000000F /* CodexUsageMapperTests.swift in Sources */,
 				1A100011000000000000011 /* CodexAPIServiceTests.swift in Sources */,
 				1A100013000000000000013 /* CodexUsageRefreshCoordinatorTests.swift in Sources */,
+				1A900005000000000000005 /* GeminiUsageServiceTests.swift in Sources */,
 				1A300003000000000000003 /* FileCredentialStoreTests.swift in Sources */,
 				1A300005000000000000005 /* ClaudeCodeSyncServiceTests.swift in Sources */,
 				1A300009000000000000009 /* ProfileManagerMigrationTests.swift in Sources */,

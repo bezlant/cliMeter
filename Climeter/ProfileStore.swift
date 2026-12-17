@@ -9,6 +9,7 @@ enum ProfileStore {
     private static let claudeEnabledKey = "claudeEnabled"
     private static let claudeUsageSourceKey = "claudeUsageSource"
     private static let codexEnabledKey = "codexEnabled"
+    private static let geminiEnabledKey = "geminiEnabled"
     private static let peakHoursEnabledKey = "peakHoursEnabled"
     private static let accountMetaKey = "accountMeta"
     private static let authenticatedKey = "authenticatedProfiles"
@@ -151,6 +152,17 @@ enum ProfileStore {
         defaults: UserDefaults = .standard
     ) {
         defaults.set(enabled, forKey: codexEnabledKey)
+    }
+
+    static func loadGeminiEnabled(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: geminiEnabledKey) as? Bool ?? true
+    }
+
+    static func saveGeminiEnabled(
+        _ enabled: Bool,
+        defaults: UserDefaults = .standard
+    ) {
+        defaults.set(enabled, forKey: geminiEnabledKey)
     }
 
     // Raw string credential operations for Climeter-owned credentials.
