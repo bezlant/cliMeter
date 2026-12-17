@@ -123,6 +123,35 @@ final class ClaudeUsageExporterTests: XCTestCase {
         XCTAssertTrue(try temporaryExporterFiles(in: directory).isEmpty)
     }
 
+    func test_exporterSweepsStaleLeftoversFromKilledRunsButKeepsFreshOnes() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let stale = [
+            ".claude-usage.candidate.AAAAAA",
+            "claude-usage.json.tmp.BBBBBB",
+            "claude-usage.json.old.CCCCCC",
+        ].map { directory.appendingPathComponent($0) }
+        let fresh = directory.appendingPathComponent(".claude-usage.candidate.DDDDDD")
+        for url in stale + [fresh] {
+            FileManager.default.createFile(atPath: url.path, contents: Data())
+        }
+        for url in stale {
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date().addingTimeInterval(-2 * 3600)],
+                ofItemAtPath: url.path
+            )
+        }
+
+        try runExporter(
+            input: #"{"rate_limits":{"seven_day":{"used_percentage":10,"resets_at":1785800000}}}"#,
+            directory: directory
+        )
+
+        XCTAssertEqual(
+            try temporaryExporterFiles(in: directory).map(\.lastPathComponent),
+            [fresh.lastPathComponent]
+        )
+    }
+
     func test_exporterPreservesUpdatedAtForUnchangedRateLimits() throws {
         try runExporter(input: completeFixture, directory: directory)
         let first = try decodedUsageFile()

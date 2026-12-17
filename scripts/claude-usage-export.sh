@@ -108,6 +108,14 @@ chmod 0700 "$usage_dir" || exit 0
 : >> "$lock_file" || exit 0
 chmod 0600 "$lock_file" || exit 0
 
+# Runs that end before their EXIT trap fires leave temp files behind (seen
+# accumulating in practice), so sweep leftovers no live run can still own.
+find "$usage_dir" -maxdepth 1 -type f \( \
+    -name '.claude-usage.candidate.*' -o \
+    -name 'claude-usage.json.tmp.*' -o \
+    -name 'claude-usage.json.old.*' \
+    \) -mmin +60 -delete 2>/dev/null
+
 candidate_file=$(mktemp "$usage_dir/.claude-usage.candidate.XXXXXX") || exit 0
 trap 'rm -f "$candidate_file"' EXIT INT TERM
 printf '%s' "$input" | jq -e -c '
